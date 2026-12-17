@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ular Tangga Islami | KKG PAI Kabupaten Bandung</title>
+<meta name="description" content="Game ular tangga edukatif bertema Islami dengan kuis interaktif. Persembahan KKG PAI Kabupaten Bandung.">
+<meta name="theme-color" content="#0b5d3b">
+<link rel="icon" type="image/webp" href="assets/logo.webp">
+<link rel="preload" as="image" href="assets/papan.webp" type="image/webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Sampul + pengaturan pemain -->
+<section class="cover" id="cover">
+  <div class="cover-card">
+    <img class="cover-logo" src="assets/logo.webp" width="112" height="112" alt="Logo KKG PAI Kabupaten Bandung">
+    <h1>Ular Tangga Islami</h1>
+    <p class="cover-sub">Game edukatif persembahan <b>KKG PAI Kabupaten Bandung</b><br>Belajar, bermain, dan menguatkan akhlak mulia.</p>
+
+    <div class="seg" id="countSeg" role="group" aria-label="Jumlah pemain">
+      <button type="button" data-n="2">2 pemain</button>
+      <button type="button" data-n="3">3 pemain</button>
+      <button type="button" data-n="4" class="on">4 pemain</button>
+    </div>
+
+    <div class="names">
+      <label class="prow" id="row1"><img class="mini tint-1" src="assets/pion.webp" alt=""><input id="name1" type="text" maxlength="24" placeholder="Pemain 1 (mis. Ahmad)" autocomplete="off"></label>
+      <label class="prow" id="row2"><img class="mini tint-2" src="assets/pion.webp" alt=""><input id="name2" type="text" maxlength="24" placeholder="Pemain 2" autocomplete="off"></label>
+      <label class="prow" id="row3"><img class="mini tint-3" src="assets/pion.webp" alt=""><input id="name3" type="text" maxlength="24" placeholder="Pemain 3" autocomplete="off"></label>
+      <label class="prow" id="row4"><img class="mini tint-4" src="assets/pion.webp" alt=""><input id="name4" type="text" maxlength="24" placeholder="Pemain 4" autocomplete="off"></label>
+    </div>
+    <p class="hint">Kosongkan nama untuk dimainkan oleh Komputer 🤖</p>
+
+    <button type="button" class="btn gold big" id="btnStart">▶ Mulai Bermain</button>
+    <p class="cover-foot">Soal dapat diganti lewat ⚙️ Pengaturan · Main bersama lewat 🌐 Online</p>
+  </div>
+
+  <!-- Kartu gabung (muncul bila membuka link permainan online) -->
+  <div class="cover-card" id="joinCard" hidden>
+    <img class="cover-logo" src="assets/logo.webp" width="112" height="112" alt="">
+    <h1 id="joinTitle">Ular Tangga Islami</h1>
+    <p class="cover-sub" id="joinSub">Memuat permainan…</p>
+    <div class="jform" id="joinForm" hidden>
+      <label for="joinTeam">Pilih regu</label>
+      <select id="joinTeam"></select>
+      <label for="joinName">Nama Anda</label>
+      <input id="joinName" type="text" maxlength="24" placeholder="Nama pion Anda" autocomplete="off">
+      <label for="joinCount">Jumlah pion dalam regu <small>(ditentukan pemain pertama yang masuk)</small></label>
+      <select id="joinCount"><option value="2">2 pion</option><option value="3">3 pion</option><option value="4">4 pion</option></select>
+      <button type="button" class="btn gold big" id="joinBtn">Gabung ke Regu</button>
+    </div>
+    <p class="hint" id="joinStatus" role="status"></p>
+    <button type="button" class="linkbtn" id="joinLocal">Main sendiri tanpa online</button>
+  </div>
+</section>
+
+<!-- Bilah atas -->
+<header class="topbar">
+  <img src="assets/logo.webp" width="34" height="34" alt="">
+  <div class="brand"><b>Ular Tangga Islami</b><small>KKG PAI Kab. Bandung</small></div>
+  <div class="tools">
+    <button type="button" class="icon" id="musicBtn" title="Musik" aria-label="Musik">🎵</button>
+    <button type="button" class="icon" id="muteSfxBtn" title="Efek suara" aria-label="Efek suara">🔈</button>
+    <button type="button" class="icon" id="openOnline" title="Main online / Admin" aria-label="Main online atau Admin">🌐</button>
+    <button type="button" class="icon" id="openSettings" title="Pengaturan" aria-label="Pengaturan">⚙️</button>
+    <button type="button" class="icon" id="reset" title="Atur ulang permainan" aria-label="Atur ulang permainan">↺</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="board-col">
+    <div class="board-wrap">
+      <div class="board-area">
+        <div id="game-container">
+          <div class="player" id="p1"></div>
+          <div class="player" id="p2"></div>
+          <div class="player" id="p3"></div>
+          <div class="player" id="p4"></div>
+        </div>
+      </div>
+
+      <div class="dice-row">
+        <button type="button" id="dice" class="btn green" disabled>🎲 Lempar Dadu</button>
+        <div id="dice-visual" aria-live="polite">—</div>
+      </div>
+
+      <div class="status" id="gameNotice">
+        <div id="turn">Giliran: <b>-</b></div>
+        <div id="message">Atur nama lalu klik Mulai.</div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h2>Papan Skor</h2>
+    <div class="scores" id="scores">
+      <div class="score-card" id="s1"><img class="mini tint-1" src="assets/pion.webp" alt=""><div><b id="label1">Pemain 1</b><small><span id="score1">Pahala 0 · Dosa 0</span> · <span id="pos1">Kotak 1</span></small></div></div>
+      <div class="score-card" id="s2"><img class="mini tint-2" src="assets/pion.webp" alt=""><div><b id="label2">Pemain 2</b><small><span id="score2">Pahala 0 · Dosa 0</span> · <span id="pos2">Kotak 1</span></small></div></div>
+      <div class="score-card" id="s3"><img class="mini tint-3" src="assets/pion.webp" alt=""><div><b id="label3">Pemain 3</b><small><span id="score3">Pahala 0 · Dosa 0</span> · <span id="pos3">Kotak 1</span></small></div></div>
+      <div class="score-card" id="s4"><img class="mini tint-4" src="assets/pion.webp" alt=""><div><b id="label4">Pemain 4</b><small><span id="score4">Pahala 0 · Dosa 0</span> · <span id="pos4">Kotak 1</span></small></div></div>
+    </div>
+
+    <div id="onlineBox" hidden>
+      <h3>🌐 Ruang Online</h3>
+      <p id="roomStatus" class="note" role="status"></p>
+      <div class="row2">
+        <button type="button" class="btn green" id="hostStart" hidden>▶ Mulai Game</button>
+        <button type="button" class="btn ghost" id="leaveRoom">Keluar</button>
+      </div>
+      <div id="replayBox" hidden>
+        <label for="replayCount">Jumlah pion ulangan</label>
+        <select id="replayCount"><option value="2">2 pion</option><option value="3">3 pion</option><option value="4">4 pion</option></select>
+        <button type="button" class="btn ghost" id="replayBtn">🔁 Main Lagi</button>
+      </div>
+      <div id="cumulative" hidden>
+        <h3>📈 Nilai Akumulasi Regu</h3>
+        <div id="cumulativeBody"></div>
+      </div>
+    </div>
+
+    <div id="leaderboard" hidden>
+      <h3>🏆 Peringkat</h3>
+      <ol id="rank-list"></ol>
+      <button type="button" class="btn ghost" id="exportScores">📊 Unduh Skor (Excel/CSV)</button>
+    </div>
+  </aside>
+</main>
+
+<!-- Kuis -->
+<div class="quiz-backdrop" id="quizBackdrop" role="dialog" aria-modal="true" aria-labelledby="quizQuestion">
+  <div class="quiz-card">
+    <div class="quiz-top"><span id="quizType">TANTANGAN ILMU</span><span class="timer" id="quizTimer">15 dtk</span></div>
+    <div class="bar"><i id="quizBar"></i></div>
+    <h2 id="quizQuestion">Pertanyaan</h2>
+    <div class="tiles" id="quizScramble" hidden aria-label="Huruf acak"></div>
+    <div id="quizAnswers"></div>
+    <p id="quizFeedback" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- Pengaturan -->
+<dialog id="settings">
+  <h2>⚙️ Pengaturan</h2>
+  <label for="quizSeconds">Waktu menjawab kuis (detik)</label>
+  <input id="quizSeconds" type="number" min="5" max="120" value="15" inputmode="numeric">
+  <p class="note" id="questionCount"></p>
+
+  <details>
+    <summary>📥 Impor soal dari file CSV</summary>
+    <label for="quizFile">Pilih file CSV (pemisah kolom: <code>\</code>)</label>
+    <input id="quizFile" type="file" accept=".csv,.txt">
+    <button type="button" class="btn ghost" id="downloadTemplate">⬇ Unduh template CSV</button>
+  </details>
+
+  <details>
+    <summary>➕ Tambah soal cepat</summary>
+    <label for="addType">Jenis soal</label>
+    <select id="addType"><option value="pg">Pilihan ganda</option><option value="bs">Benar / Salah</option><option value="anagram">Anagram (huruf diacak otomatis)</option></select>
+    <label for="addText" id="addTextLabel">Pertanyaan</label>
+    <input id="addText" type="text" autocomplete="off">
+    <div id="addOptsWrap"><label for="addOpts">Pilihan jawaban (satu per baris)</label><textarea id="addOpts" rows="4"></textarea></div>
+    <div id="addAnswerWrap"><label for="addAnswer" id="addAnswerLabel">Jawaban benar</label><input id="addAnswer" type="text" autocomplete="off"></div>
+    <div id="addAnswerBSWrap" hidden><label for="addAnswerBS">Jawaban</label><select id="addAnswerBS"><option>Benar</option><option>Salah</option></select></div>
+    <button type="button" class="btn ghost" id="addBtn">Tambahkan Soal</button>
+    <p class="note" id="addMsg" role="status"></p>
+  </details>
+
+  <details>
+    <summary>✏️ Editor soal (CSV)</summary>
+    <p class="note">Satu soal per baris. Anagram cukup <code>anagram\KATA</code>; huruf diacak otomatis.</p>
+    <textarea id="csvEditor" rows="8" spellcheck="false" placeholder="jenis\soal\opsi\jawaban"></textarea>
+    <div class="row2"><button type="button" class="btn ghost" id="loadCsv">Muat soal aktif</button><button type="button" class="btn green" id="applyCsv">Terapkan</button></div>
+    <p class="note" id="editorMsg" role="status"></p>
+  </details>
+
+  <details>
+    <summary>✨ Buat soal dengan AI (prompt siap salin)</summary>
+    <label for="aiSubject">Mata pelajaran</label><input id="aiSubject" type="text" value="Pendidikan Agama Islam">
+    <label for="aiGrade">Jenjang / kelas</label><input id="aiGrade" type="text" value="SD kelas 4">
+    <label for="aiMaterial">Materi / topik</label><textarea id="aiMaterial" rows="3" placeholder="mis. Surah Al-Insyirah, akhlak terpuji, rukun iman"></textarea>
+    <label for="aiTotal">Jumlah soal</label><input id="aiTotal" type="number" min="1" max="100" value="20" inputmode="numeric">
+    <label for="aiMix">Komposisi</label><input id="aiMix" type="text" value="10 pilihan ganda, 5 benar-salah, 5 anagram">
+    <button type="button" class="btn ghost" id="aiBuild">Buat Prompt</button>
+    <textarea id="aiPrompt" rows="8" readonly hidden></textarea>
+    <button type="button" class="btn green" id="aiCopy" hidden>📋 Salin Prompt</button>
+    <p class="note">Tempel prompt ke ChatGPT/Gemini/Claude, simpan hasilnya sebagai file <code>.csv</code>, lalu impor di atas.</p>
+  </details>
+
+  <button type="button" class="btn green" id="closeSettings">Selesai</button>
+</dialog>
+
+<!-- Online / Admin -->
+<dialog id="onlineDialog">
+  <h2>🌐 Main Online</h2>
+  <p class="note">Admin (guru) membuat <b>satu link</b>, lalu murid membukanya di HP masing-masing, memilih regu, dan bermain bersama. Nilai tiap regu terakumulasi.</p>
+
+  <div id="adminOut">
+    <button type="button" class="btn gold" id="adminLogin">🔐 Masuk Admin dengan Google</button>
+  </div>
+
+  <div id="adminPanel" hidden>
+    <p id="adminWho" class="note"></p>
+    <h3>1. Buat link permainan</h3>
+    <label for="gameTitle">Nama permainan</label>
+    <input id="gameTitle" type="text" maxlength="60" value="Ular Tangga Islami">
+    <label for="teamNames">Daftar regu (satu per baris)</label>
+    <textarea id="teamNames" rows="4">Regu 1
+Regu 2</textarea>
+    <p class="note" id="publishInfo"></p>
+    <button type="button" class="btn green" id="publishGame">🔗 Buat Link Permainan</button>
+    <div id="publishResult" hidden>
+      <input id="publishLink" type="text" readonly>
+      <div class="row2"><button type="button" class="btn ghost" id="copyLink">📋 Salin</button><a class="btn ghost" id="waLink" target="_blank" rel="noopener">WhatsApp</a></div>
+    </div>
+
+    <h3>2. Pantau permainan</h3>
+    <div id="adminGames"></div>
+    <div id="adminDetail"></div>
+    <div class="row2">
+      <button type="button" class="btn ghost" id="refreshGames">↻ Muat ulang</button>
+      <button type="button" class="btn ghost" id="exportAdmin">📊 Unduh Laporan</button>
+    </div>
+    <button type="button" class="linkbtn dark" id="adminLogout">Keluar dari akun admin</button>
+  </div>
+  <p id="adminStatus" class="note" role="status"></p>
+
+  <details>
+    <summary>🛠 Panduan setup Firebase (sekali saja)</summary>
+    <ol class="steps">
+      <li>Buka <b>Firebase Console → Authentication → Sign-in method</b>, aktifkan <b>Google</b> dan <b>Anonymous</b>.</li>
+      <li>Di <b>Authentication → Settings → Authorized domains</b>, tambahkan domain situs ini: <code id="hostName"></code> <button type="button" class="mini-btn" id="copyHost">salin</button></li>
+      <li>Di <b>Realtime Database → Rules</b>, tempel aturan berikut lalu <b>Publish</b>: <button type="button" class="mini-btn" id="copyRules">salin aturan</button></li>
+      <li>Tekan <b>Cek Koneksi</b> di bawah. Semua baris harus berstatus ✓.</li>
+    </ol>
+    <button type="button" class="btn ghost" id="runChecks">🩺 Cek Koneksi</button>
+    <div id="checkResult" class="checks"></div>
+  </details>
+
+  <button type="button" class="btn ghost" id="closeOnline">Tutup</button>
+</dialog>
+
+<!-- Dadu 3D -->
+<div class="dice-overlay" id="diceOverlay" aria-hidden="true"><div class="dice-cube" id="diceCube"></div></div>
+
+<script src="soal.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

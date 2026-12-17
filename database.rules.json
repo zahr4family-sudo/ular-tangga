@@ -1,0 +1,24 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sharedGames": {
+      "$code": {
+        ".read": true,
+        ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (!data.exists() || data.child('adminUid').val() == auth.uid) && (!newData.exists() || newData.child('adminUid').val() == auth.uid)"
+      }
+    },
+    "adminGames": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "rooms": {
+      "$code": { ".read": "auth != null", ".write": "auth != null" }
+    },
+    "activity": {
+      "$code": { ".read": "auth != null", ".write": "auth != null" }
+    }
+  }
+}

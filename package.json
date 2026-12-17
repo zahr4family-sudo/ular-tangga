@@ -1,0 +1,13 @@
+{
+  "name": "ular-tangga-islami",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Game Ular Tangga Islami — KKG PAI Kabupaten Bandung (situs statis untuk Cloudflare)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.24.4"
+  }
+}
