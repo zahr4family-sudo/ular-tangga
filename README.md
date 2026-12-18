@@ -28,6 +28,6 @@ Alur: admin masuk dengan Google → isi nama regu → **Buat Link** → bagikan 
 Memakai proyek Firebase sendiri: ganti isi `public/firebase-config.js`.
 
 ## Struktur
-Logo sekolah: `assets/logo.webp`.
+Default identitas: **SDN NAGREG 05** (logo `assets/logo.webp`, konstanta `DEFAULT_BRAND` di `app.js`). Guru dapat mengubah nama persembahan dan logo di ⚙️ Pengaturan → Identitas; tersimpan di perangkat dan ikut tampil di link online.
 
 `index.html` `style.css` `app.js` `soal.js` · `online.js` + `firebase-config.js` (dimuat hanya saat dipakai) · `assets/` · `_headers` · `database.rules.json`
