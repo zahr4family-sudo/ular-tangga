@@ -1,4 +1,4 @@
-# Ular Tangga Islami — KKG PAI Kabupaten Bandung
+# Ular Tangga Islami — SDN NAGREG 05
 
 Situs statis (HTML + CSS + JS). Seluruh situs ada di folder `public/`. Fitur online memakai Firebase (opsional).
 
@@ -19,11 +19,15 @@ Situs statis (HTML + CSS + JS). Seluruh situs ada di folder `public/`. Fitur onl
 1. Firebase Console → **Authentication → Sign-in method**: aktifkan **Google** dan **Anonymous**.
 2. **Authentication → Settings → Authorized domains**: tambahkan domain situs Cloudflare Anda.
 3. **Realtime Database → Rules**: tempel isi `database.rules.json` → Publish.
-4. Buka situs → 🌐 → *Panduan setup* → **Cek Koneksi** (semua harus ✓).
+4. Uji: buka situs → 🌐 → *Masuk Admin dengan Google* → *Buat Link*, lalu buka link di HP lain.
+
+> Panduan setup ini khusus pengelola situs dan sengaja tidak ditampilkan di aplikasi. Guru dan siswa melihat 📖 *Petunjuk* di dalam game.
 
 Alur: admin masuk dengan Google → isi nama regu → **Buat Link** → bagikan (ada tombol WhatsApp). Murid membuka link, memilih regu, mengisi nama; pemain pertama menentukan jumlah pion lalu menekan **Mulai**. Admin memantau skor & mengunduh laporan dari dialog yang sama.
 
 Memakai proyek Firebase sendiri: ganti isi `public/firebase-config.js`.
 
 ## Struktur
+Logo sekolah: `assets/logo.webp`.
+
 `index.html` `style.css` `app.js` `soal.js` · `online.js` + `firebase-config.js` (dimuat hanya saat dipakai) · `assets/` · `_headers` · `database.rules.json`

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ular Tangga Islami | KKG PAI Kabupaten Bandung</title>
-<meta name="description" content="Game ular tangga edukatif bertema Islami dengan kuis interaktif. Persembahan KKG PAI Kabupaten Bandung.">
+<title>Ular Tangga Islami | SDN NAGREG 05</title>
+<meta name="description" content="Game ular tangga edukatif bertema Islami dengan kuis interaktif. Persembahan SDN NAGREG 05.">
 <meta name="theme-color" content="#0b5d3b">
 <link rel="icon" type="image/webp" href="assets/logo.webp">
 <link rel="preload" as="image" href="assets/papan.webp" type="image/webp">
@@ -15,9 +15,9 @@
 <!-- Sampul + pengaturan pemain -->
 <section class="cover" id="cover">
   <div class="cover-card">
-    <img class="cover-logo" src="assets/logo.webp" width="112" height="112" alt="Logo KKG PAI Kabupaten Bandung">
+    <img class="cover-logo" src="assets/logo.webp" width="112" height="112" alt="Logo SDN NAGREG 05">
     <h1>Ular Tangga Islami</h1>
-    <p class="cover-sub">Game edukatif persembahan <b>KKG PAI Kabupaten Bandung</b><br>Belajar, bermain, dan menguatkan akhlak mulia.</p>
+    <p class="cover-sub">Game edukatif persembahan <b>SDN NAGREG 05</b><br>Belajar, bermain, dan menguatkan akhlak mulia.</p>
 
     <div class="seg" id="countSeg" role="group" aria-label="Jumlah pemain">
       <button type="button" data-n="2">2 pemain</button>
@@ -35,6 +35,7 @@
 
     <button type="button" class="btn gold big" id="btnStart">▶ Mulai Bermain</button>
     <p class="cover-foot">Soal dapat diganti lewat ⚙️ Pengaturan · Main bersama lewat 🌐 Online</p>
+    <button type="button" class="linkbtn help-open">📖 Petunjuk penggunaan</button>
   </div>
 
   <!-- Kartu gabung (muncul bila membuka link permainan online) -->
@@ -52,6 +53,7 @@
       <button type="button" class="btn gold big" id="joinBtn">Gabung ke Regu</button>
     </div>
     <p class="hint" id="joinStatus" role="status"></p>
+    <button type="button" class="linkbtn help-open">📖 Cara bermain</button>
     <button type="button" class="linkbtn" id="joinLocal">Main sendiri tanpa online</button>
   </div>
 </section>
@@ -59,7 +61,7 @@
 <!-- Bilah atas -->
 <header class="topbar">
   <img src="assets/logo.webp" width="34" height="34" alt="">
-  <div class="brand"><b>Ular Tangga Islami</b><small>KKG PAI Kab. Bandung</small></div>
+  <div class="brand"><b>Ular Tangga Islami</b><small>SDN NAGREG 05</small></div>
   <div class="tools">
     <button type="button" class="icon" id="musicBtn" title="Musik" aria-label="Musik">🎵</button>
     <button type="button" class="icon" id="muteSfxBtn" title="Efek suara" aria-label="Efek suara">🔈</button>
@@ -125,6 +127,7 @@
       <ol id="rank-list"></ol>
       <button type="button" class="btn ghost" id="exportScores">📊 Unduh Skor (Excel/CSV)</button>
     </div>
+    <button type="button" class="linkbtn dark help-open">📖 Petunjuk permainan</button>
   </aside>
 </main>
 
@@ -226,19 +229,54 @@ Regu 2</textarea>
   </div>
   <p id="adminStatus" class="note" role="status"></p>
 
-  <details>
-    <summary>🛠 Panduan setup Firebase (sekali saja)</summary>
-    <ol class="steps">
-      <li>Buka <b>Firebase Console → Authentication → Sign-in method</b>, aktifkan <b>Google</b> dan <b>Anonymous</b>.</li>
-      <li>Di <b>Authentication → Settings → Authorized domains</b>, tambahkan domain situs ini: <code id="hostName"></code> <button type="button" class="mini-btn" id="copyHost">salin</button></li>
-      <li>Di <b>Realtime Database → Rules</b>, tempel aturan berikut lalu <b>Publish</b>: <button type="button" class="mini-btn" id="copyRules">salin aturan</button></li>
-      <li>Tekan <b>Cek Koneksi</b> di bawah. Semua baris harus berstatus ✓.</li>
-    </ol>
-    <button type="button" class="btn ghost" id="runChecks">🩺 Cek Koneksi</button>
-    <div id="checkResult" class="checks"></div>
-  </details>
+  <button type="button" class="linkbtn dark help-open">📖 Petunjuk untuk guru &amp; siswa</button>
 
   <button type="button" class="btn ghost" id="closeOnline">Tutup</button>
+</dialog>
+
+<!-- Petunjuk -->
+<dialog id="helpDialog">
+  <h2>📖 Petunjuk Penggunaan</h2>
+
+  <details open>
+    <summary>🎒 Untuk Siswa: cara bermain</summary>
+    <ol class="steps">
+      <li><b>Tujuan:</b> bawa pionmu sampai kotak <b>100</b>. Pemain yang tiba lebih dulu menjadi juara.</li>
+      <li><b>Giliranmu:</b> tekan <b>Lempar Dadu</b>, pion maju sesuai angka. Jika melewati kotak 100, pion memantul mundur.</li>
+      <li><b>Kaki tangga</b> (kotak 6, 32, 42, 54): jawab kuis. Benar → naik tangga dan dapat <b>pahala +10</b>. Salah → mundur satu kotak.</li>
+      <li><b>Kepala ular</b> (kotak 40, 45, 89, 97): jawab kuis. Benar → selamat dan maju satu kotak. Salah → turun mengikuti ular dan <b>dosa +5</b>.</li>
+      <li><b>Dadu angka 6:</b> kamu boleh melempar lagi (paling banyak 3 kali berturut-turut).</li>
+      <li><b>Bertemu pion lawan</b> di kotak yang sama: pion yang lebih dulu di sana kembali ke start.</li>
+      <li><b>Jenis soal:</b> pilihan ganda, benar-salah, dan anagram (susun huruf acak menjadi kata yang benar). Jawab sebelum waktu habis.</li>
+    </ol>
+    <p class="note"><b>Bermain online:</b> buka link dari gurumu → pilih regu → tulis namamu → tunggu temanmu bergabung. Pemain pertama menekan <b>Mulai Game</b>. Tombol dadu hanya aktif di HP yang sedang mendapat giliran.</p>
+  </details>
+
+  <details>
+    <summary>🧑‍🏫 Untuk Guru/Admin: cara memakai</summary>
+    <p class="note"><b>A. Bermain di kelas (satu perangkat)</b></p>
+    <ol class="steps">
+      <li>Pilih jumlah pemain (2–4) dan isi nama. Nama yang dikosongkan dimainkan oleh <b>Komputer</b>.</li>
+      <li>Tekan <b>Mulai Bermain</b>. Gunakan 🎵 untuk musik dan 🔈 untuk efek suara.</li>
+    </ol>
+    <p class="note"><b>B. Mengganti soal</b> (⚙️ Pengaturan)</p>
+    <ol class="steps">
+      <li><b>Tambah soal cepat:</b> isi form untuk soal pilihan ganda, benar-salah, atau anagram.</li>
+      <li><b>Anagram:</b> cukup tulis kata jawabannya (misalnya <code>SABAR</code>). Huruf diacak otomatis setiap soal tampil.</li>
+      <li><b>Impor/Editor CSV:</b> format <code>jenis\soal\opsi\jawaban</code>, pemisah kolom garis miring terbalik. Unduh templatenya dari Pengaturan.</li>
+      <li><b>Buat soal dengan AI:</b> isi materi, salin prompt, tempel ke aplikasi AI, simpan hasilnya sebagai <code>.csv</code>, lalu impor.</li>
+    </ol>
+    <p class="note"><b>C. Bermain online per regu</b> (🌐)</p>
+    <ol class="steps">
+      <li>Siapkan soal terlebih dahulu (soal yang aktif ikut tersimpan di link).</li>
+      <li>Tekan <b>Masuk Admin dengan Google</b>, tulis <b>nama regu</b> (satu per baris), lalu <b>Buat Link Permainan</b>.</li>
+      <li>Bagikan link ke siswa (tersedia tombol <b>WhatsApp</b>). Setiap regu terdiri dari 2–4 siswa.</li>
+      <li>Pantau skor tiap regu lewat <b>Lihat skor</b>, unduh <b>Laporan</b> (bisa dibuka di Excel), dan hapus game yang sudah selesai.</li>
+      <li><b>Nilai</b> = pahala − dosa. Nilai tiap partai dijumlahkan menjadi nilai akumulasi regu.</li>
+    </ol>
+  </details>
+
+  <button type="button" class="btn green" id="closeHelp">Mengerti</button>
 </dialog>
 
 <!-- Dadu 3D -->

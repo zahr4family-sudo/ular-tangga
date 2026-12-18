@@ -6,12 +6,6 @@
 const FB = window.FIREBASE_CONFIG || {};
 const DB = String(FB.databaseURL || '').replace(/\/$/,'');
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
-const RULES = {"rules":{".read":false,".write":false,
-  "sharedGames":{"$code":{".read":true,".write":"auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (!data.exists() || data.child('adminUid').val() == auth.uid) && (!newData.exists() || newData.child('adminUid').val() == auth.uid)"}},
-  "adminGames":{"$uid":{".read":"auth != null && auth.uid == $uid",".write":"auth != null && auth.uid == $uid"}},
-  "rooms":{"$code":{".read":"auth != null",".write":"auth != null"}},
-  "activity":{"$code":{".read":"auth != null",".write":"auth != null"}}}};
-
 const clientId = (()=>{ try{ let v = localStorage.getItem('kkgPaiPlayerId'); if(!v){ v = 'u' + Math.random().toString(36).slice(2,11); localStorage.setItem('kkgPaiPlayerId', v); } return v; }catch(e){ return 'u' + Math.random().toString(36).slice(2,11); } })();
 let auth = null, provider = null;
 
@@ -33,22 +27,23 @@ const makeCode = () => 'G' + Math.random().toString(36).slice(2,9).toUpperCase()
 const gameUrl = code => location.origin + location.pathname + '#game=' + code;
 
 /* ---------- Firebase ---------- */
+const NOT_READY = 'Fitur online belum siap digunakan. Silakan hubungi pengelola/guru Anda.';
 function explainAuth(e){
-  const code = e && e.code, m = {
-    'auth/unauthorized-domain':'Domain situs belum diizinkan. Firebase Console → Authentication → Settings → Authorized domains → tambahkan "' + location.host + '".',
-    'auth/operation-not-allowed':'Metode login belum aktif. Firebase Console → Authentication → Sign-in method → aktifkan Google dan Anonymous.',
-    'auth/admin-restricted-operation':'Login Anonymous belum aktif. Firebase Console → Authentication → Sign-in method → Anonymous → Enable.',
-    'auth/invalid-api-key':'API key Firebase tidak valid. Periksa firebase-config.js.',
-    'auth/network-request-failed':'Koneksi ke Firebase gagal. Periksa internet atau pemblokir iklan.',
+  const code = e && e.code;
+  const friendly = {
+    'auth/network-request-failed':'Koneksi internet bermasalah. Periksa jaringan Anda lalu coba lagi.',
     'auth/popup-blocked':'Pop-up login diblokir browser. Izinkan pop-up lalu coba lagi.',
     'auth/popup-closed-by-user':'Jendela login ditutup sebelum selesai.',
     'auth/cancelled-popup-request':'Permintaan login sebelumnya dibatalkan. Coba lagi.'
   };
-  return m[code] || ((e && e.message) || 'Kesalahan tidak diketahui') + (code ? ' [' + code + ']' : '');
+  if(friendly[code]) return friendly[code];
+  console.warn('Firebase:', code || '', (e && e.message) || e);
+  if(code) return NOT_READY;
+  return (e && e.message) || NOT_READY;
 }
 async function initFirebase(){
   if(auth) return auth;
-  if(!FB.apiKey || !DB) throw Error('Firebase belum dikonfigurasi. Isi firebase-config.js.');
+  if(!FB.apiKey || !DB) throw Error(NOT_READY);
   await loadScriptOnce(SDK + 'firebase-app-compat.js');
   await loadScriptOnce(SDK + 'firebase-auth-compat.js');
   firebase.initializeApp(FB);
@@ -65,7 +60,7 @@ async function ensureAnon(){
   catch(e){ throw Error(explainAuth(e)); }
 }
 async function dbReq(path, method='GET', body, query=''){
-  if(!DB) throw Error('Firebase belum dikonfigurasi.');
+  if(!DB) throw Error(NOT_READY);
   const params = [];
   const u = auth && auth.currentUser;
   if(u) params.push('auth=' + encodeURIComponent(await u.getIdToken()));
@@ -73,7 +68,7 @@ async function dbReq(path, method='GET', body, query=''){
   const url = DB + '/' + path + '.json' + (params.length ? '?' + params.join('&') : '');
   const r = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: body === undefined ? undefined : JSON.stringify(body), cache:'no-store' });
   if(!r.ok){
-    if(r.status === 401 || r.status === 403) throw Error('Akses database ditolak (HTTP ' + r.status + '). Tempel aturan database di Panduan setup (langkah 3).');
+    if(r.status === 401 || r.status === 403) { console.warn('Akses database ditolak', r.status, path); throw Error(NOT_READY); }
     throw Error('Firebase HTTP ' + r.status);
   }
   return r.status === 204 ? null : r.json();
@@ -86,7 +81,6 @@ const setAdminStatus = t => { $('adminStatus').textContent = t || ''; };
 let games = [];
 
 function openDialog(){
-  $('hostName').textContent = location.host;
   $('publishInfo').textContent = `Link akan memakai ${activeQuestions().length} soal dan waktu kuis ${Number($('quizSeconds').value) || 15} detik dari ⚙️ Pengaturan.`;
   if(!dlg().open) dlg().showModal();
   setAdminStatus('Menghubungkan ke Firebase…');
@@ -206,21 +200,6 @@ async function exportAdmin(){
   }
   download('laporan-ular-tangga-online.csv', rows.map(r=>r.map(c).join(';')).join('\r\n'), 'text/csv;charset=utf-8;');
   setAdminStatus('Laporan diunduh.');
-}
-
-async function runChecks(){
-  const out = $('checkResult'), rows = [];
-  const add = (ok,label,hint) => { rows.push(`<div class="chk ${ok?'ok':'bad'}">${ok?'✓':'✗'} <b>${esc(label)}</b>${hint?`<small>${esc(hint)}</small>`:''}</div>`); out.innerHTML = rows.join(''); };
-  out.textContent = 'Memeriksa…';
-  add(!!(FB.apiKey && FB.authDomain && FB.databaseURL), 'Konfigurasi firebase-config.js', 'Harus berisi apiKey, authDomain, databaseURL.');
-  try{ await initFirebase(); add(true, 'Memuat Firebase SDK'); }catch(e){ add(false, 'Memuat Firebase SDK', e.message); return; }
-  try{ await dbReq('sharedGames/_ping'); add(true, 'Database dapat dibaca (aturan sharedGames)'); }
-  catch(e){ add(false, 'Database dapat dibaca', e.message); }
-  const u = auth.currentUser;
-  if(u){
-    try{ await dbReq('rooms/_ping'); add(true, 'Aturan ruang bermain (rooms)'); }catch(e){ add(false, 'Aturan ruang bermain (rooms)', e.message); }
-  }else add(true, 'Belum login', 'Normal. Masuk admin untuk memeriksa aturan rooms.');
-  add(true, 'Domain situs: ' + location.host, 'Harus ada di Authentication → Settings → Authorized domains.');
 }
 
 /* ---------- Pemain: gabung lewat link ---------- */
@@ -447,9 +426,6 @@ $('adminGames').onclick = async e => {
   else if(b.dataset.act === 'detail') showDetail(g);
   else deleteGame(g);
 };
-$('copyHost').onclick = async e => { e.target.textContent = (await copyText(location.host)) ? 'tersalin ✓' : 'gagal'; };
-$('copyRules').onclick = async e => { e.target.textContent = (await copyText(JSON.stringify(RULES, null, 2))) ? 'tersalin ✓' : 'gagal'; setTimeout(()=> e.target.textContent = 'salin aturan', 2000); };
-$('runChecks').onclick = runChecks;
 $('closeOnline').onclick = () => dlg().close();
 
 async function boot(){

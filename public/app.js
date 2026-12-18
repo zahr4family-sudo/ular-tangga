@@ -1,4 +1,4 @@
-/* Ular Tangga Islami — KKG PAI Kabupaten Bandung
+/* Ular Tangga Islami — SDN NAGREG 05
    Aturan & logika permainan sama dengan versi asli (tangga, ular, kuis,
    tabrakan pion, bonus dadu 6, peringkat). Fitur online/Firebase dihapus. */
 'use strict';
@@ -583,7 +583,7 @@ $('exportScores').addEventListener('click', ()=>{
   players.slice(0, Math.max(2, activePlayerCount||0)).map((p,i)=>({p,i}))
     .sort((a,b)=>(Number(b.p.pos)||0)-(Number(a.p.pos)||0) || (Number(b.p.pahala)||0)-(Number(a.p.pahala)||0))
     .forEach(({p},i)=>rows.push([i+1, p.name||`Pemain ${i+1}`, p.pos||1, p.pahala||0, p.dosa||0, (p.pos>=100?'Juara':'Bermain')]));
-  download('peringkat-ular-tangga-kkg-pai.csv', rows.map(r=>r.map(csvCell).join(';')).join('\r\n'), 'text/csv;charset=utf-8;');
+  download('peringkat-ular-tangga-sdn-nagreg-05.csv', rows.map(r=>r.map(csvCell).join(';')).join('\r\n'), 'text/csv;charset=utf-8;');
 });
 
 /* ---------- Editor soal, tambah cepat, prompt AI ---------- */
@@ -678,12 +678,16 @@ ATURAN VALIDASI: gunakan pemisah backslash, bukan koma atau titik koma; tanda | 
 $('aiBuild').addEventListener('click', ()=>{ $('aiPrompt').value = buildQuestionPrompt(); $('aiPrompt').hidden = false; $('aiCopy').hidden = false; });
 $('aiCopy').addEventListener('click', async ()=>{ $('aiCopy').textContent = (await copyText($('aiPrompt').value)) ? 'Prompt tersalin ✓' : 'Salin manual dari kotak'; setTimeout(()=> $('aiCopy').textContent = '📋 Salin Prompt', 2000); });
 
+/* ---------- Petunjuk ---------- */
+document.addEventListener('click', e=>{ if(e.target.closest('.help-open')) $('helpDialog').showModal(); });
+$('closeHelp').addEventListener('click', ()=> $('helpDialog').close());
+
 /* ---------- Modul online (dimuat saat dibutuhkan) ---------- */
 let onlineLoading = null;
 function loadScriptOnce(src){
   return new Promise((ok,no)=>{
     const s = document.createElement('script'); s.src = src; s.onload = ok;
-    s.onerror = ()=> no(Error('Gagal memuat ' + src)); document.head.appendChild(s);
+    s.onerror = ()=>{ s.remove(); no(Error('Layanan online tidak dapat dimuat. Periksa koneksi internet atau pemblokir iklan Anda.')); }; document.head.appendChild(s);
   });
 }
 function ensureOnline(){
