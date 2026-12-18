@@ -1,4 +1,4 @@
-/* Ular Tangga Islami — SDN NAGREG 05
+/* Ular Tangga Islami
    Aturan & logika permainan sama dengan versi asli (tangga, ular, kuis,
    tabrakan pion, bonus dadu 6, peringkat). Fitur online/Firebase dihapus. */
 'use strict';
@@ -583,7 +583,7 @@ $('exportScores').addEventListener('click', ()=>{
   players.slice(0, Math.max(2, activePlayerCount||0)).map((p,i)=>({p,i}))
     .sort((a,b)=>(Number(b.p.pos)||0)-(Number(a.p.pos)||0) || (Number(b.p.pahala)||0)-(Number(a.p.pahala)||0))
     .forEach(({p},i)=>rows.push([i+1, p.name||`Pemain ${i+1}`, p.pos||1, p.pahala||0, p.dosa||0, (p.pos>=100?'Juara':'Bermain')]));
-  download('peringkat-ular-tangga-sdn-nagreg-05.csv', rows.map(r=>r.map(csvCell).join(';')).join('\r\n'), 'text/csv;charset=utf-8;');
+  download('peringkat-ular-tangga-' + (brand.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'game') + '.csv', rows.map(r=>r.map(csvCell).join(';')).join('\r\n'), 'text/csv;charset=utf-8;');
 });
 
 /* ---------- Editor soal, tambah cepat, prompt AI ---------- */
@@ -677,6 +677,54 @@ ATURAN VALIDASI: gunakan pemisah backslash, bukan koma atau titik koma; tanda | 
 }
 $('aiBuild').addEventListener('click', ()=>{ $('aiPrompt').value = buildQuestionPrompt(); $('aiPrompt').hidden = false; $('aiCopy').hidden = false; });
 $('aiCopy').addEventListener('click', async ()=>{ $('aiCopy').textContent = (await copyText($('aiPrompt').value)) ? 'Prompt tersalin ✓' : 'Salin manual dari kotak'; setTimeout(()=> $('aiCopy').textContent = '📋 Salin Prompt', 2000); });
+
+/* ---------- Identitas (nama persembahan & logo) ---------- */
+const DEFAULT_BRAND = { name:'SDN NAGREG 05', logo:'assets/logo.webp' };
+let brand = { ...DEFAULT_BRAND };
+const LOGO_OK = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
+function cleanBrand(b){
+  const name = String((b && b.name) || '').trim().slice(0,60) || DEFAULT_BRAND.name;
+  const logo = (b && typeof b.logo === 'string' && b.logo.length < 80000 && LOGO_OK.test(b.logo)) ? b.logo : DEFAULT_BRAND.logo;
+  return { name, logo };
+}
+function applyBrand(b){
+  brand = cleanBrand(b);
+  document.title = 'Ular Tangga Islami | ' + brand.name;
+  $('brandName').textContent = brand.name; $('brandSmall').textContent = brand.name;
+  document.querySelectorAll('.brand-logo').forEach(i=>{ i.src = brand.logo; i.alt = 'Logo ' + brand.name; });
+  $('favicon').type = brand.logo.startsWith('data:') ? brand.logo.slice(5, brand.logo.indexOf(';')) : 'image/webp';
+  $('favicon').href = brand.logo; $('brandPreview').src = brand.logo;
+}
+const brandIsCustom = () => brand.name !== DEFAULT_BRAND.name || brand.logo !== DEFAULT_BRAND.logo;
+function saveBrand(){
+  try{ brandIsCustom() ? localStorage.setItem('ut_brand', JSON.stringify(brand)) : localStorage.removeItem('ut_brand'); }catch(e){}
+}
+try{ const sv = JSON.parse(localStorage.getItem('ut_brand') || 'null'); if(sv) applyBrand(sv); }catch(e){}
+$('brandInput').value = brand.name === DEFAULT_BRAND.name ? '' : brand.name;
+$('brandInput').addEventListener('input', ()=>{ applyBrand({ name:$('brandInput').value, logo:brand.logo }); saveBrand(); });
+$('brandReset').addEventListener('click', ()=>{
+  applyBrand(DEFAULT_BRAND); $('brandInput').value = ''; $('brandLogo').value = ''; saveBrand();
+  $('brandMsg').textContent = 'Identitas dikembalikan ke ' + DEFAULT_BRAND.name + '.';
+});
+async function logoToDataURL(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((ok,no)=>{ const i = new Image(); i.onload = ()=>ok(i); i.onerror = ()=>no(Error('File bukan gambar yang valid.')); i.src = url; });
+    for(const size of [192,128,96]){
+      const cv = document.createElement('canvas'); cv.width = cv.height = size;
+      const ctx = cv.getContext('2d'), sc = Math.min(size/img.width, size/img.height), w = img.width*sc, h = img.height*sc;
+      ctx.drawImage(img, (size-w)/2, (size-h)/2, w, h);
+      let out = cv.toDataURL('image/webp', .85); if(!out.startsWith('data:image/webp')) out = cv.toDataURL('image/png');
+      if(out.length < 60000) return out;
+    }
+    throw Error('Gambar terlalu rumit. Gunakan logo yang lebih sederhana.');
+  }finally{ URL.revokeObjectURL(url); }
+}
+$('brandLogo').addEventListener('change', async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  try{ applyBrand({ name:brand.name, logo: await logoToDataURL(f) }); saveBrand(); $('brandMsg').textContent = 'Logo diperbarui ✓'; }
+  catch(err){ $('brandMsg').textContent = err.message; }
+});
 
 /* ---------- Petunjuk ---------- */
 document.addEventListener('click', e=>{ if(e.target.closest('.help-open')) $('helpDialog').showModal(); });

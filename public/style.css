@@ -267,3 +267,7 @@ dialog details[open]>summary::before{content:"▾ "}
 #publishLink{margin-top:10px}
 
 @media(max-width:900px){.lobby .panel{order:-1}}
+
+.brandrow{display:flex;align-items:center;gap:12px}
+#brandPreview{width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#fff}
+.brandrow input{min-width:0}

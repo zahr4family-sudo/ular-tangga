@@ -81,7 +81,7 @@ const setAdminStatus = t => { $('adminStatus').textContent = t || ''; };
 let games = [];
 
 function openDialog(){
-  $('publishInfo').textContent = `Link akan memakai ${activeQuestions().length} soal dan waktu kuis ${Number($('quizSeconds').value) || 15} detik dari ⚙️ Pengaturan.`;
+  $('publishInfo').textContent = `Link akan memakai ${activeQuestions().length} soal dan waktu kuis ${Number($('quizSeconds').value) || 15} detik dari ⚙️ Pengaturan. Nama persembahan dan logo juga ikut tampil.`;
   if(!dlg().open) dlg().showModal();
   setAdminStatus('Menghubungkan ke Firebase…');
   initFirebase().then(()=>{ setAdminStatus(''); renderAdmin(); }).catch(e => setAdminStatus(explainAuth(e)));
@@ -123,7 +123,7 @@ async function publishGame(){
     if(new Set(teams.map(x=>x.toLocaleLowerCase('id'))).size !== teams.length) throw Error('Nama regu tidak boleh sama.');
     const title = $('gameTitle').value.trim() || 'Ular Tangga Islami';
     const code = makeCode(), qs = activeQuestions();
-    const payload = { title, teamNames:teams, questions:qs, quizSeconds: Number($('quizSeconds').value) || 15, adminUid: auth.currentUser.uid, createdAt: Date.now(), questionCount: qs.length };
+    const payload = { title, brand: { name:brand.name, logo: brand.logo.startsWith('data:') ? brand.logo : '' }, teamNames:teams, questions:qs, quizSeconds: Number($('quizSeconds').value) || 15, adminUid: auth.currentUser.uid, createdAt: Date.now(), questionCount: qs.length };
     await dbReq('sharedGames/' + code, 'PUT', payload);
     const url = gameUrl(code);
     let note = '';
@@ -218,6 +218,7 @@ async function initJoin(){
     await ensureAnon();
     joinData = await dbReq('sharedGames/' + joinCode);
     if(!joinData){ $('joinSub').textContent = 'Link permainan tidak ditemukan atau sudah dihapus.'; return; }
+    if(joinData.brand) applyBrand(joinData.brand);
     $('joinTitle').textContent = joinData.title || 'Ular Tangga Islami';
     $('joinSub').textContent = 'Pilih regu dan masukkan nama Anda, lalu gabung.';
     joinTeams = toArr(joinData.teamNames);
